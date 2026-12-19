@@ -47,7 +47,12 @@ the full match count, returned matches and parse warnings.
 
 ## Limits
 
-Calls match by final name. Two classes with a save method can share results.
+Calls match by final name. For example, a search for `save` finds
+`Disk.save` and `Memory.save` with separate definition ranges. If the code
+calls `Disk().save()` and `Memory().save()`, both calls appear under
+`possible_calls` for each definition. Check the receiver at each call site
+before deciding which method runs.
+
 Aliases and dynamic calls can be missed. Hidden paths, common build and virtual
 environment directories and symbolic links are skipped. Git ignore rules are
 not applied. Use trusted, reasonably sized trees. Each query rescans the tree.

@@ -25,6 +25,25 @@ class TestSearch(unittest.TestCase):
         self.assertEqual(hit["possible_calls"], [
             dict(path="demo.py", line=5, caller="Store.checkout")])
 
+    def test_same_method_name_shares_possible_calls_but_not_ranges(self):
+        (self.root / "stores.py").write_text(
+            "class Disk:\n"
+            "    def save(self):\n"
+            "        pass\n"
+            "class Memory:\n"
+            "    def save(self):\n"
+            "        pass\n"
+            "Disk().save()\n"
+            "Memory().save()\n", encoding="utf8")
+        hits = search(self.root, "save")["matches"]
+        self.assertCountEqual(
+            [(hit["name"], hit["line"], hit["end"]) for hit in hits],
+            [("Disk.save", 2, 3), ("Memory.save", 5, 6)])
+        for hit in hits:
+            self.assertCountEqual(hit["possible_calls"], [
+                dict(path="stores.py", line=7, caller="<module>"),
+                dict(path="stores.py", line=8, caller="<module>")])
+
     def test_docs(self):
         self.assertEqual(search(self.root, "order amount")["matches"][0]["name"], "Store.checkout")
 
