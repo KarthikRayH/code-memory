@@ -1,0 +1,14 @@
+[
+  {
+    "question": "How are environment variables validated on startup?",
+    "expectedFiles": ["src/config/env.js"]
+  },
+  {
+    "question": "How does hybrid search combine vector and keyword results?",
+    "expectedFiles": ["src/services/retrieval.js", "src/utils/rag-math.js"]
+  },
+  {
+    "question": "How does incremental indexing avoid re-embedding unchanged files?",
+    "expectedFiles": ["src/services/ingest.js"]
+  }
+]

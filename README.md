@@ -1,63 +1,55 @@
 # Code Memory
 
-Before changing a Python function, locate its definition, find possible callers,
-and inspect the last three commits touching its file. Everything runs locally
-using Python’s standard library. No API keys or model downloads.
+This branch contains the full-stack web app. The [Python CLI guide](CLI.md) covers the standalone command-line tool.
 
-## Try it in a minute
+Ask questions about a GitHub repository, inspect the cited code, review recent commits and trace files that import a module. The React 19 client uses Astryx 0.7.28 with its neutral theme. The Node API and MCP server use MongoDB, Tree-sitter and Gemini. Redis and BullMQ handle background indexing.
 
-Use Python 3.10+ and optionally Git. Extract the release archive and open a
-terminal in the extracted folder, or clone the published repository with
-`git clone https://github.com/KarthikRayH/code-memory.git` and run `cd code-memory`.
+## Try the interface
+
+With a recent Node 22 installation, run these commands from the project root.
 
 ```sh
-python3 code_memory.py subtotal example
+cd frontend/frontend
+npm ci
+npm run dev
 ```
 
-Expected output
+Open [localhost:5173](http://localhost:5173). On a fresh tab, **Demo mode** uses four synthetic examples. Choose a suggested question, open **Impact** beside a source, then explore **Changes**. The sample answers, counts, paths, dependencies and commits are illustrative. The demo does not clone repositories or call Gemini.
 
-```text
-Showing 1 of 1 matches
+## Connect to the backend
 
-subtotal  billing.py:1-3
-  Add item prices before tax.
-  Possible call: invoice  billing.py:7
-```
+1. Copy `backend/.env.example` to `backend/.env` if the file does not already exist. Set `MONGO_URI` with a database name, `GEMINI_API_KEY` and a separate, private `API_KEY`. Use a MongoDB Atlas cluster with vector and text search for hybrid search. A regular MongoDB installation uses the in-process fallback when those indexes are unavailable.
+2. Run `docker compose up --build` from the project root for the API, frontend, worker and Redis. Stop any local dev servers using ports 5173 or 8000 first. The database URI must be reachable from inside the containers.
+3. Open the client and choose **Connect API**. Enter the Code Memory `API_KEY`. The Gemini credential stays on the server. A successful connection stores the service key in the current tab's session storage. **Disconnect** removes it. Recent questions in the sidebar live in memory. The backend separately stores query logs and feedback in MongoDB.
+4. Choose **Add repository** and enter a public repository root such as `https://github.com/owner/repo`. Only index code you can share with the configured Gemini service. Indexing and answers can send code snippets, questions and commit details to that service. **Re-sync** processes changes to the selected repository.
 
-Try changing the example function name without updating the caller.
-Search for the new name again. The old call will no longer be listed.
-Run your project's tests before relying on a rename.
+### Run locally without Docker
 
-## Search a project
+Install Git and run MongoDB or configure a remote database. Start the client as above. In a second terminal, run the following from the project root.
 
 ```sh
-python3 code_memory.py "prices tax" example --json
-python3 code_memory.py Index.visit_Call . --limit 1 --history
-python3 code_memory.py --help
+cd backend
+npm ci
+npm run dev
 ```
 
-Replace the directory with a path to your own Python checkout. The default is
-the current directory. Use --history only in trusted Git checkouts. Archives
-lack Git metadata. The log describes the entire file, including unrelated changes.
+The frontend proxies `/health` and `/api` to port 8000. For background jobs, start Redis and run `npm run worker` in another terminal inside `backend/`. Without Redis or a worker, choose **Run inline** in the indexing dialog. Keep the request open while it runs.
 
-Each query parses Python files without importing them. The search requires
-all words to occur across the qualified name, first docstring line or path.
-Exact names rank first. The default limit is five definitions. JSON includes
-the full match count, returned matches and parse warnings.
+## Use the workspace
 
-## Limits
+- **Ask** supports Enter to send, Shift + Enter for a new line and / to focus the composer. Choose a maximum source count when connected. Expand an indexed citation to inspect the excerpt, open its GitHub line range, or trace the file. An older citation can expire when the file is re-indexed.
+- **Changes** lists recent commits. Expand one to see changed files and line totals. Enter a question to retrieve related commits and an explanation.
+- **Impact** searches indexed paths and follows relative JavaScript and TypeScript imports. It shows direct importers and the next links in the chain. Path aliases, runtime references and deleted files can be absent. Select a dependent to trace it in turn.
+- **Cmd/Ctrl + K** filters repositories. Escape closes the search or dialog. The theme button switches between light and dark.
 
-Calls match by final name. Two classes with a save method can share results.
-Aliases and dynamic calls can be missed. Hidden paths, common build and virtual
-environment directories and symbolic links are skipped. Git ignore rules are
-not applied. Use trusted, reasonably sized trees. Each query rescans the tree.
-This version provides static search only. Semantic retrieval and AI answers
-are future work.
+## Checks and other commands
 
-## Help improve the results
+| Where | Command | Purpose |
+| --- | --- | --- |
+| frontend/frontend | `npm test` | Check sample navigation, key handling and API requests |
+| frontend/frontend | `npm run lint` and `npm run build` | Check source and build the production client |
+| backend | `npm test` | Check import traversal, authenticated file search and scoped source retrieval using test doubles |
+| backend | `npm run mcp` | Start the stdio server for search_code, explain_file, find_usages and recent_changes |
+| backend | `npm run eval -- <repoId>` | Evaluate retrieval on an indexed repository |
 
-Try one function you know well. If a caller is missing, share a small synthetic
-example in an issue with the expected and actual results. See
-[CONTRIBUTING.md](CONTRIBUTING.md) for tests and starter tasks.
-
-[MIT license](LICENSE)
+The authenticated client uses `GET /api/repos/:id/files?q=...` for up to 12 matching paths and `GET /api/repos/:id/chunks/:chunkId` for the indexed text and line range. Both use the same x-api-key header as the existing repository routes.

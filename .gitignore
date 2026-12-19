@@ -2,3 +2,16 @@ __pycache__/
 *.pyc
 .venv/
 .DS_Store
+
+node_modules/
+.env
+*.env
+.env.*
+!.env.example
+repos/
+dist/
+*.log
+*.zip
+
+*.pem
+*.key

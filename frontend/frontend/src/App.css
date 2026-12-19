@@ -1,0 +1,136 @@
+.reading,.tool-page { padding: 52px 0 44px }
+.reading h1,.tool-page h1 { margin: 20px 0 28px; overflow-wrap: anywhere }
+.tool-page h1 { margin: 0 0 8px }
+.tool-page>p { font-size: 15px }
+.tool-page h2 { font-size: 16px; margin: 26px 0 14px }
+.tool-page>.row { margin-top: 22px; margin-bottom: 12px }
+.tool-page .row h2 { margin: 0 }
+.result { margin-bottom: 34px }
+.answer-by { color: var(--accent); font-weight: 550; margin-bottom: 10px }
+.prose, .file-line, .commit, .explanation, .job, .notice { overflow-wrap: anywhere }
+.prose { white-space: pre-wrap; font-size: 15px; line-height: 1.8; color: var(--body) }
+.files { border: 1px solid var(--line); border-radius: 12px; overflow: hidden }
+.file-line { gap: 10px; color: var(--body); padding: 12px 14px; width: 100% }
+.file-line a { min-width: 0; display: inline; color: var(--accent) }
+.file-line + .file-line { border-top: 1px solid var(--line) }
+.file-line svg, summary>svg { color: var(--muted) }
+.file-line a svg { display: inline; vertical-align: middle }
+button.file-line:hover, .commit summary:hover { background: var(--surface) }
+.text-btn { color: var(--accent); font-size: 13px; font-weight: 520; gap: 5px; flex-shrink: 0 }
+.text-btn:hover { text-decoration: underline }
+.text-btn svg { color: inherit }
+.feedback { margin-top: 15px; flex-wrap: wrap }
+.feedback .row { gap: 4px }
+.tool-form { margin: 24px 0; gap: 10px }
+button.primary { background: var(--strong); border-radius: 9px; height: 42px; padding: 0 18px; flex-shrink: 0; color: white }
+button.primary:hover { background: #582ed3 }
+.explanation { margin: 20px 0; padding: 18px 20px; border: 1px solid var(--lavender); background: var(--lilac); border-radius: 12px; color: var(--body) }
+.explanation>* + * { display: block; margin-top: 10px }
+.commit { border-top: 1px solid var(--line) }
+.commit:last-child { border-bottom: 1px solid var(--line) }
+.commit summary { padding: 17px 8px; gap: 14px; list-style: none; cursor: pointer }
+.commit summary::-webkit-details-marker { display: none }
+.commit[open] summary>svg:last-child { transform: rotate(90deg) }
+.commit small, .file-line small { display: block; color: var(--muted); font-size: 12px; margin-top: 4px }
+.sha { margin-left: auto; font-size: 12px; padding: 2px 7px; background: var(--surface); color: var(--muted); border-radius: 5px }
+.commit-body { padding: 0 8px 12px 42px }
+.commit-body .file-line { padding-inline: 0 }
+.commit-body>.prose { margin-bottom: 10px }
+.delta { flex: none; color: var(--green); font: 12px monospace }
+.delta span { color: var(--error) }
+.center-state { width: 90%; padding: 86px 0; margin: auto; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 18px; overflow-wrap: anywhere }
+.center-state>svg { color: var(--accent) }
+.modal { margin: auto; border: 1px solid var(--line); border-radius: 18px; width: min(440px, calc(100vw - 30px)); padding: 22px 24px 24px; box-shadow: 0 24px 80px #16112e33 }
+.modal::backdrop { background: #1416285c; backdrop-filter: blur(3px) }
+.modal>.row { margin-bottom: 12px }
+.modal h2 { font-size: 20px }
+.modal label { font-size: 13px; font-weight: 550 }
+.modal input.input { margin-top: 6px; font-weight: 400 }
+.modal .actions { justify-content: flex-end; margin-top: 4px }
+.notice { margin: 14px 0; font-size: 14px; color: var(--error) !important; background: #ff567410; border-radius: 9px; padding: 11px 14px }
+.main>.notice,.job { margin: 15px 30px 0; padding: 12px 16px }
+.main>.notice { display: flex; gap: 10px; align-items: center }
+.job { background: var(--surface); color: var(--body); border-radius: 10px }
+:root .shell :is(.tabs,.connection,.recent-row,.repo-row,.add-repo,.suggestions,.send,.icon,.connect-action,.text-btn,.select-chip,summary) { user-select: none }
+
+@media(max-width:1160px) {
+  .shell.expanded { grid-template-columns: 235px minmax(0,1fr) }
+  .sidebar { padding-inline: 10px }
+  header { padding: 0 23px }
+  .tabs { gap: 16px }
+  .metrics { gap: 12px; font-size: 11.5px }
+  .ask,.tool-page { width: min(730px, calc(100% - 48px)) }
+  .suggestions { gap: 10px }
+  .shell .suggestions button { font-size: 13.5px; padding: 14px }
+}
+@media (min-width:851px) and (max-width:930px) {
+  .metrics span:nth-child(2) { display: none }
+}
+@media(max-width:850px) {
+  .shell.expanded { grid-template-columns: minmax(0, 1fr) }
+  .sidebar { z-index: 11; position: fixed; inset: 0 auto 0 0; width: min(300px,88vw); padding-inline: 16px }
+  .mobile-close { display: flex; margin-left: auto; }
+  .shell .scrim { display: block; z-index: 10; background: #17132f54; position: fixed; inset: 0 }
+  .shell .recent .icon { opacity: 1 }
+  .welcome { padding-top: clamp(24px,calc((100dvh - 600px)*.32),120px) }
+}
+@media(max-width:680px) {
+  .metrics { display:none }
+  header { padding-inline: 18px }
+  .toolbar { height: 58px; gap: 8px }
+  .toolbar>.divider { margin-inline: 3px }
+  .toolbar-actions { gap: 8px }
+  .toolbar-actions .divider,.shell .connect-action { display: none }
+  .toolbar>svg { width: 19px }
+  .repo-link { font-size: 14px }
+  .repo-link svg { display: none }
+  .badge { font-size: 10.5px; gap: 4px; padding: 3px 6px }
+  .tabs { width: 100%; gap: 12px; justify-content: space-around }
+  .tabs button { font-size: 13px; justify-content: center; flex: 1; gap: 6px }
+  .subbar { height: 44px }
+  .ask,.tool-page { width: min(480px, calc(100% - 36px)) }
+  .welcome { padding-top: clamp(16px,calc(14dvh - 83px),54px); padding-bottom: 24px }
+  .intro { margin-bottom: 22px; overflow: hidden }
+  .code-stack { width: 130%; max-width: none; margin: 0 -15% 5px; height: clamp(110px,17dvh,155px) }
+  .intro h1 { font-size: 30px }
+  .intro p { font-size: 14px; line-height: 1.5; max-width: 320px; margin: 8px auto 0 }
+  .composer { padding: 14px; border-radius: 15px }
+  .composer textarea { min-height: 55px; font-size: 16px }
+  .composer-bar { gap: 6px }
+  .select-chip { font-size: 12px; gap: 5px; white-space: nowrap; padding: 5px 6px }
+  .select-chip:first-child { max-width: 55% }
+  .enter-hint { display:none }
+  .shell .send { margin-left: auto; flex-shrink: 0 }
+  .suggestions { grid-template-columns: 1fr; gap: 9px; margin-top: 18px }
+  .shell .suggestions button { flex-direction: row; align-items: center; padding: 11px; gap: 10px; position: relative; padding-right: 36px }
+  .suggestion-top { width: auto }
+  .suggestion-top>svg { position: absolute; right: 13px }
+  .swatch { width: 27px; height: 27px }
+  .tool-page,.reading { padding-top: 30px }
+  .tool-page h1,.reading h1 { font-size: 25px }
+  .commit summary { gap: 8px; padding-inline: 0 }
+  .commit-body { padding-left: 3px }
+  .commit-body .file-line { flex-wrap: wrap }
+  .commit-body .file-line code { width: 100% }
+  .file-line { padding: 10px; gap: 6px }
+  .file-line code { font-size: 11px }
+  .tool-form { flex-wrap: wrap }
+  .tool-form .input { flex: 1; min-width: 165px; font-size: 16px }
+  .main>.notice,.job { margin: 10px 15px 0 }
+  .modal { padding: 20px }
+  .modal .input { font-size: 16px }
+}
+@media(prefers-reduced-motion: reduce) {
+  *,*::before,*::after { transition: none !important; animation-duration: 0.01ms !important }
+}
+.citation + .citation { border-top: 1px solid var(--line) }
+.citation .path { color: var(--accent); display: flex; align-items: center; gap: 6px; min-width: 0; text-align: left }
+.citation .path[aria-expanded=true] svg { transform: rotate(180deg) }
+.citation a { flex-shrink: 0 }
+.source-view { padding: 14px; background: var(--surface) }
+.source-view pre { max-height: 320px; overflow: auto; margin: 0; color: var(--body) }
+.source-view code span { display: inline-block; min-width: 4em; padding-right: 14px; text-align: right; color: var(--muted); user-select: none }
+@media(max-width:680px) {
+  .shell .sync-action { display: flex; border: 0; padding: 7px; box-shadow: none }
+  .sync-action span { display: none }
+}
