@@ -33,12 +33,17 @@ Run your project's tests before relying on a rename.
 ```sh
 python3 code_memory.py "prices tax" example --json
 python3 code_memory.py Index.visit_Call . --limit 1 --history
+python3 code_memory.py subtotal . --exclude-dir vendor --exclude-dir generated
 python3 code_memory.py --help
 ```
 
 Replace the directory with a path to your own Python checkout. The default is
 the current directory. Use --history only in trusted Git checkouts. Archives
 lack Git metadata. The log describes the entire file, including unrelated changes.
+
+Repeat `--exclude-dir NAME` to skip additional directories at any depth.
+Names match exactly: `--exclude-dir vendor` skips `vendor` and `src/vendor`
+but still searches `src/vendor_tools`. The default exclusions still apply.
 
 Each query parses Python files without importing them. The search requires
 all words to occur across the qualified name, first docstring line or path.

@@ -55,6 +55,28 @@ class TestSearch(unittest.TestCase):
         self.assertEqual(data["total"], 1)
         self.assertEqual(len(data["warnings"]), 1)
 
+    def test_exclude_dir_matches_exact_names_at_any_depth(self):
+        for folder in ("vendor", "src/vendor", "src/vendor_tools", "build"):
+            path = self.root / folder
+            path.mkdir(parents=True)
+            (path / "worker.py").write_text("def work(): pass")
+        self.assertEqual(search(self.root, "work")["total"], 3)
+        data = search(self.root, "work", exclude_dirs=["vendor"])
+        self.assertEqual([hit["path"] for hit in data["matches"]], ["src/vendor_tools/worker.py"])
+        self.assertEqual(search(self.root, "work")["total"], 3)
+
+    def test_cli_repeated_exclusions_skip_calls_and_parse_warnings(self):
+        (self.root / "generated").mkdir()
+        (self.root / "generated/caller.py").write_text("total()")
+        (self.root / "fixtures").mkdir()
+        (self.root / "fixtures/bad.py").write_text("def (")
+        raw = subprocess.check_output([sys.executable, str(Path(__file__).with_name("code_memory.py")),
+                                       "total", str(self.root), "--exclude-dir", "generated",
+                                       "--exclude-dir", "fixtures", "--json"])
+        data = json.loads(raw)
+        self.assertEqual(data["warnings"], [])
+        self.assertEqual([call["path"] for call in data["matches"][0]["possible_calls"]], ["demo.py"])
+
     def test_ranking(self):
         (self.root / "a.py").write_text("def subtotal(): pass")
         data = search(self.root, "total", limit=1)

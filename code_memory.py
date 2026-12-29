@@ -38,14 +38,15 @@ class Index(ast.NodeVisitor):
         self.generic_visit(node)
 
 
-def scan(root):
+def scan(root, exclude_dirs=()):
     symbols, calls, warnings = [], {}, []
+    skip = SKIP.union(exclude_dirs)
 
     def warn(err):
         warnings.append(str(err))
 
     for folder, dirs, files in os.walk(root, onerror=warn):
-        dirs[:] = sorted(d for d in dirs if d not in SKIP and not d.startswith("."))
+        dirs[:] = sorted(d for d in dirs if d not in skip and not d.startswith("."))
         for file in sorted(files):
             path = Path(folder) / file
             if not file.endswith(".py") or file.startswith(".") or path.is_symlink():
@@ -71,8 +72,8 @@ def history(root, path):
         return []
 
 
-def search(root, query, limit=5, include_history=False):
-    symbols, calls, warnings = scan(root)
+def search(root, query, limit=5, include_history=False, exclude_dirs=()):
+    symbols, calls, warnings = scan(root, exclude_dirs)
     query = query.strip().casefold()
     words = re.findall(r"\w+", query.replace("_", " "))
     if not words:
@@ -102,6 +103,8 @@ def main():
     parser.add_argument("query")
     parser.add_argument("root", type=Path, nargs="?", default=Path.cwd())
     parser.add_argument("--limit", type=int, default=5)
+    parser.add_argument("--exclude-dir", metavar="NAME", action="append", default=[],
+                        help="Skip directories with this exact name at any depth (repeatable)")
     parser.add_argument("--history", action="store_true", help="Show Git log for trusted repositories")
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--version", action="version", version=VERSION)
@@ -109,7 +112,7 @@ def main():
     if not args.root.is_dir() or args.limit < 1:
         parser.error("Provide an existing directory and a positive limit")
     try:
-        data = search(args.root.resolve(), args.query, args.limit, args.history)
+        data = search(args.root.resolve(), args.query, args.limit, args.history, args.exclude_dir)
     except ValueError as exc:
         parser.error(str(exc))
     if args.json:
